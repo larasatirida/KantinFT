@@ -1,10 +1,12 @@
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Virtual environment
 .venv/
 venv/
 
-# Environment and credentials
+# Sensitive configuration
 .env
 .env.*
 !.env.example
@@ -12,7 +14,7 @@ venv/
 *.pem
 *.key
 
-# Testing
+# Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
@@ -21,11 +23,3 @@ htmlcov/
 build/
 dist/
 *.zip
-
-# IDE
-.vscode/
-.idea/
-
-# Operating system
-.DS_Store
-Thumbs.db
