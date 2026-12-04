@@ -1,0 +1,11 @@
+﻿
+
+Algorithm : SHA256
+Hash      : 0A87099020DB3DAD20AF4CC446C310
+            F54DC5A614B50CB7D3C38B7419E46E
+            DD74
+Path      : C:\bagogo\KantinFT\dist\kantin
+            ft-lambda.zip
+
+
+

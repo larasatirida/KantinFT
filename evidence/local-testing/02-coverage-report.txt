@@ -1,0 +1,9 @@
+﻿Name                     Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------
+src\database.py             14      0      2      0   100%
+src\lambda_function.py     106      1     32      2    98%   73, 212->222
+src\logger.py                9      0      0      0   100%
+src\order_service.py       103      4     22      4    94%   81, 176, 203, 272
+src\validators.py           81      2     50      0    98%   172-173
+--------------------------------------------------------------------
+TOTAL                      313      7    106      6    97%

@@ -1,0 +1,419 @@
+﻿python : test_bucket_name_whitespace (test_d
+atabase.TestDatabase.test_bucket_name_whites
+pace)
+At line:1 char:1
++ python -m unittest discover -s tests -v 
+2>&1 | Out-File -FilePath doc ...
++ 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: 
+    (test_bucket_nam...ame_whitespace):Str  
+  ing) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommand 
+   Error
+ 
+DB-04: Whitespace pada nama bucket. ... ok
+test_empty_bucket_name (test_database.TestDa
+tabase.test_empty_bucket_name)
+DB-03: Nama bucket kosong. ... ok
+test_get_bucket_name (test_database.TestData
+base.test_get_bucket_name)
+DB-01: Environment variable tersedia. ... ok
+test_get_order_key (test_database.TestDataba
+se.test_get_order_key)
+DB-05: Format S3 object key. ... ok
+test_get_s3_client (test_database.TestDataba
+se.test_get_s3_client)
+DB-06: Pembuatan S3 client. ... ok
+test_missing_bucket_name (test_database.Test
+Database.test_missing_bucket_name)
+DB-02: Environment variable tidak tersedia. 
+... ok
+test_s3_client_reuse (test_database.TestData
+base.test_s3_client_reuse)
+DB-07: Penggunaan ulang S3 client. ... ok
+test_aws_service_error (test_lambda_function
+.TestLambdaFunction.test_aws_service_error)
+API-19: Simulasi kegagalan AWS S3. ... ok
+test_base64_encoded_body (test_lambda_functi
+on.TestLambdaFunction.test_base64_encoded_bo
+dy)
+API-13: Body Base64 berhasil dibaca. ... ok
+test_create_order_endpoint (test_lambda_func
+tion.TestLambdaFunction.test_create_order_en
+dpoint)
+API-01: POST /orders berhasil. ... ok
+test_delete_order_endpoint (test_lambda_func
+tion.TestLambdaFunction.test_delete_order_en
+dpoint)
+API-05: DELETE /orders/{id} berhasil. ... ok
+test_get_order_detail_endpoint (test_lambda_
+function.TestLambdaFunction.test_get_order_d
+etail_endpoint)
+API-03: GET /orders/{id} berhasil. ... ok
+test_get_orders_endpoint (test_lambda_functi
+on.TestLambdaFunction.test_get_orders_endpoi
+nt)
+API-02: GET /orders berhasil. ... ok
+test_invalid_base64_body (test_lambda_functi
+on.TestLambdaFunction.test_invalid_base64_bo
+dy)
+API-14: Encoding Base64 tidak valid. ... ok
+test_invalid_order_id (test_lambda_function.
+TestLambdaFunction.test_invalid_order_id)
+API-09: UUID tidak valid. ... ok
+test_malformed_json (test_lambda_function.Te
+stLambdaFunction.test_malformed_json)
+API-11: JSON tidak valid. ... ok
+test_missing_request_body (test_lambda_funct
+ion.TestLambdaFunction.test_missing_request_
+body)
+API-10: Request body kosong. ... ok
+test_non_object_json (test_lambda_function.T
+estLambdaFunction.test_non_object_json)
+API-12: JSON body bukan object. ... ok
+test_order_conflict (test_lambda_function.Te
+stLambdaFunction.test_order_conflict)
+API-18: Concurrency conflict. ... ok
+test_order_not_found (test_lambda_function.T
+estLambdaFunction.test_order_not_found)
+API-17: Pesanan tidak ditemukan. ... ok
+test_pagination_query_parameters (test_lambd
+a_function.TestLambdaFunction.test_paginatio
+n_query_parameters)
+API-15: Limit dan cursor diteruskan. ... ok
+test_payload_size_limit (test_lambda_functio
+n.TestLambdaFunction.test_payload_size_limit
+)
+API-21: Payload terlalu besar ditolak. ... 
+ok
+test_request_id_header (test_lambda_function
+.TestLambdaFunction.test_request_id_header)
+API-23: Request ID tersedia pada response. 
+... ok
+test_security_headers (test_lambda_function.
+TestLambdaFunction.test_security_headers)
+API-22: Security headers tersedia. ... ok
+test_sensitive_data_not_logged (test_lambda_
+function.TestLambdaFunction.test_sensitive_d
+ata_not_logged)
+API-25: Data pesanan tidak masuk log. ... ok
+test_structured_request_logging (test_lambda
+_function.TestLambdaFunction.test_structured
+_request_logging)
+API-24: Request tracking dan duration. ... 
+ok
+test_unexpected_error (test_lambda_function.
+TestLambdaFunction.test_unexpected_error)
+API-20: Unexpected internal error. ... ok
+test_unknown_endpoint (test_lambda_function.
+TestLambdaFunction.test_unknown_endpoint)
+API-06: Endpoint tidak ditemukan. ... ok
+test_unsupported_collection_method (test_lam
+bda_function.TestLambdaFunction.test_unsuppo
+rted_collection_method)
+API-07: Method collection tidak didukung. 
+... ok
+test_unsupported_detail_method (test_lambda_
+function.TestLambdaFunction.test_unsupported
+_detail_method)
+API-08: Method detail tidak didukung. ... ok
+test_update_order_endpoint (test_lambda_func
+tion.TestLambdaFunction.test_update_order_en
+dpoint)
+API-04: PUT /orders/{id} berhasil. ... ok
+test_validation_error (test_lambda_function.
+TestLambdaFunction.test_validation_error)
+API-16: Business validation error. ... ok
+test_additional_log_details (test_logger.Tes
+tLogger.test_additional_log_details)
+LOG-04: Detail request tercatat. ... ok
+test_logging_levels 
+(test_logger.TestLogger.test_logging_levels)
+LOG-02: Logging level sesuai severity. ... 
+ok
+test_lowercase_logging_level (test_logger.Te
+stLogger.test_lowercase_logging_level)
+LOG-03: Lowercase level dinormalisasi. ... 
+ok
+test_structured_log_format (test_logger.Test
+Logger.test_structured_log_format)
+LOG-01: Log menggunakan format JSON. ... ok
+test_unknown_logging_level (test_logger.Test
+Logger.test_unknown_logging_level)
+LOG-05: Level tidak dikenal fallback ke 
+INFO. ... ok
+test_cancel_pending_order (test_order_servic
+e.TestOrderService.test_cancel_pending_order
+)
+CRUD-21: Pesanan pending dapat dibatalkan. 
+... ok
+test_create_order_conflict (test_order_servi
+ce.TestOrderService.test_create_order_confli
+ct)
+CRUD-06: Konflik conditional creation. ... 
+ok
+test_create_order_generated_fields (test_ord
+er_service.TestOrderService.test_create_orde
+r_generated_fields)
+CRUD-02: Field otomatis dibuat backend. ... 
+ok
+test_create_order_invalid_data (test_order_s
+ervice.TestOrderService.test_create_order_in
+valid_data)
+CRUD-05: Input invalid tidak disimpan. ... 
+ok
+test_create_order_normalizes_text (test_orde
+r_service.TestOrderService.test_create_order
+_normalizes_text)
+CRUD-04: Whitespace pada input dibersihkan. 
+... ok
+test_create_order_s3_storage (test_order_ser
+vice.TestOrderService.test_create_order_s3_s
+torage)
+CRUD-03: Data disimpan sebagai JSON di S3. 
+... ok
+test_create_order_success (test_order_servic
+e.TestOrderService.test_create_order_success
+)
+CRUD-01: Pesanan berhasil dibuat. ... ok
+test_delete_active_order (test_order_service
+.TestOrderService.test_delete_active_order)
+CRUD-24: Pesanan non-cancelled tidak 
+dihapus. ... ok
+test_delete_cancelled_order (test_order_serv
+ice.TestOrderService.test_delete_cancelled_o
+rder)
+CRUD-23: Pesanan cancelled dapat dihapus. 
+... ok
+test_delete_order_concurrency_conflict (test
+_order_service.TestOrderService.test_delete_
+order_concurrency_conflict)
+CRUD-26: Konflik conditional delete. ... ok
+test_delete_order_not_found (test_order_serv
+ice.TestOrderService.test_delete_order_not_f
+ound)
+CRUD-25: Pesanan tidak ditemukan. ... ok
+test_get_order_access_denied (test_order_ser
+vice.TestOrderService.test_get_order_access_
+denied)
+CRUD-10: AccessDenied bukan NotFound. ... ok
+test_get_order_not_found (test_order_service
+.TestOrderService.test_get_order_not_found)
+CRUD-09: Pesanan tidak ditemukan. ... ok
+test_get_order_success (test_order_service.T
+estOrderService.test_get_order_success)
+CRUD-07: Detail pesanan berhasil diambil. 
+... ok
+test_get_order_with_etag (test_order_service
+.TestOrderService.test_get_order_with_etag)
+CRUD-08: Data dan ETag berhasil diambil. 
+... ok
+test_get_orders_empty (test_order_service.Te
+stOrderService.test_get_orders_empty)
+CRUD-12: Bucket belum memiliki pesanan. ... 
+ok
+test_get_orders_invalid_cursor (test_order_s
+ervice.TestOrderService.test_get_orders_inva
+lid_cursor)
+CRUD-15: Cursor tidak valid menurut S3. ... 
+ok
+test_get_orders_invalid_limit (test_order_se
+rvice.TestOrderService.test_get_orders_inval
+id_limit)
+CRUD-14: Limit tidak valid ditolak. ... ok
+test_get_orders_pagination (test_order_servi
+ce.TestOrderService.test_get_orders_paginati
+on)
+CRUD-13: Cursor halaman berikutnya. ... ok
+test_get_orders_skip_invalid_objects (test_o
+rder_service.TestOrderService.test_get_order
+s_skip_invalid_objects)
+CRUD-16: File non-JSON dan objek terhapus. 
+... ok
+test_get_orders_success (test_order_service.
+TestOrderService.test_get_orders_success)
+CRUD-11: Daftar pesanan berhasil diambil. 
+... ok
+test_update_order_concurrency_conflict (test
+_order_service.TestOrderService.test_update_
+order_concurrency_conflict)
+CRUD-22: Perubahan bersamaan ditangani. ... 
+ok
+test_update_order_immutable_fields (test_ord
+er_service.TestOrderService.test_update_orde
+r_immutable_fields)
+CRUD-18: Detail pesanan tidak dapat diubah. 
+... ok
+test_update_order_invalid_transition (test_o
+rder_service.TestOrderService.test_update_or
+der_invalid_transition)
+CRUD-19: Status tidak boleh melompat. ... ok
+test_update_order_same_status (test_order_se
+rvice.TestOrderService.test_update_order_sam
+e_status)
+CRUD-20: Status sama tidak memicu write. 
+... ok
+test_update_order_success (test_order_servic
+e.TestOrderService.test_update_order_success
+)
+CRUD-17: Status berhasil diperbarui. ... ok
+test_client_cannot_set_generated_fields (tes
+t_validators.TestCreateOrderValidation.test_
+client_cannot_set_generated_fields)
+VAL-16: Field otomatis tidak boleh diatur 
+client. ... ok
+test_client_cannot_set_status (test_validato
+rs.TestCreateOrderValidation.test_client_can
+not_set_status)
+VAL-14: Status awal ditentukan backend. ... 
+ok
+test_client_cannot_set_total_price (test_val
+idators.TestCreateOrderValidation.test_clien
+t_cannot_set_total_price)
+VAL-15: Total harga ditentukan backend. ... 
+ok
+test_empty_text_fields (test_validators.Test
+CreateOrderValidation.test_empty_text_fields
+)
+VAL-05: Text field tidak boleh kosong. ... 
+ok
+test_invalid_pickup_time (test_validators.Te
+stCreateOrderValidation.test_invalid_pickup_
+time)
+VAL-12: Format pickup time tidak valid. ... 
+ok
+test_invalid_quantity (test_validators.TestC
+reateOrderValidation.test_invalid_quantity)
+VAL-08: Quantity harus bilangan bulat 
+positif. ... ok
+test_invalid_text_type (test_validators.Test
+CreateOrderValidation.test_invalid_text_type
+)
+VAL-06: Text field harus berupa string. ... 
+ok
+test_invalid_unit_price (test_validators.Tes
+tCreateOrderValidation.test_invalid_unit_pri
+ce)
+VAL-10: Harga harus bilangan bulat positif. 
+... ok
+test_missing_required_field (test_validators
+.TestCreateOrderValidation.test_missing_requ
+ired_field)
+VAL-02: Field wajib tidak tersedia. ... ok
+test_non_object_body (test_validators.TestCr
+eateOrderValidation.test_non_object_body)
+VAL-04: Body harus berupa JSON object. ... 
+ok
+test_pickup_time_without_timezone (test_vali
+dators.TestCreateOrderValidation.test_pickup
+_time_without_timezone)
+VAL-13: Pickup time wajib memiliki 
+timezone. ... ok
+test_quantity_limit (test_validators.TestCre
+ateOrderValidation.test_quantity_limit)
+VAL-09: Quantity maksimal 50. ... ok
+test_text_length_limit (test_validators.Test
+CreateOrderValidation.test_text_length_limit
+)
+VAL-07: Panjang teks maksimal 100 karakter. 
+... ok
+test_unit_price_limit (test_validators.TestC
+reateOrderValidation.test_unit_price_limit)
+VAL-11: Harga maksimal Rp1.000.000. ... ok
+test_unknown_field (test_validators.TestCrea
+teOrderValidation.test_unknown_field)
+VAL-03: Field tambahan tidak diperbolehkan. 
+... ok
+test_valid_boundary_values (test_validators.
+TestCreateOrderValidation.test_valid_boundar
+y_values)
+VAL-17: Nilai minimum dan maksimum 
+diterima. ... ok
+test_valid_order (test_validators.TestCreate
+OrderValidation.test_valid_order)
+VAL-01: Data pesanan valid. ... ok
+test_invalid_cursor (test_validators.TestPag
+inationValidation.test_invalid_cursor)
+VAL-35: Cursor kosong atau tipe salah. ... 
+ok
+test_invalid_limit_type (test_validators.Tes
+tPaginationValidation.test_invalid_limit_typ
+e)
+VAL-32: Tipe limit tidak valid. ... ok
+test_limit_out_of_range (test_validators.Tes
+tPaginationValidation.test_limit_out_of_rang
+e)
+VAL-33: Limit di luar rentang ditolak. ... 
+ok
+test_valid_cursor (test_validators.TestPagin
+ationValidation.test_valid_cursor)
+VAL-34: Cursor valid diterima. ... ok
+test_valid_integer_limit (test_validators.Te
+stPaginationValidation.test_valid_integer_li
+mit)
+VAL-30: Limit integer valid. ... ok
+test_valid_string_limit (test_validators.Tes
+tPaginationValidation.test_valid_string_limi
+t)
+VAL-31: Limit string dari query parameter. 
+... ok
+test_cancel_pending_order (test_validators.T
+estStatusTransition.test_cancel_pending_orde
+r)
+VAL-24: Pesanan pending boleh dibatalkan. 
+... ok
+test_cannot_cancel_after_processing (test_va
+lidators.TestStatusTransition.test_cannot_ca
+ncel_after_processing)
+VAL-27: Pembatalan setelah diproses 
+ditolak. ... ok
+test_cannot_move_backward (test_validators.T
+estStatusTransition.test_cannot_move_backwar
+d)
+VAL-26: Status tidak boleh mundur. ... ok
+test_cannot_skip_status (test_validators.Tes
+tStatusTransition.test_cannot_skip_status)
+VAL-25: Tidak boleh melompati status. ... ok
+test_same_status_is_allowed (test_validators
+.TestStatusTransition.test_same_status_is_al
+lowed)
+VAL-29: Update ke status sama 
+diperbolehkan. ... ok
+test_terminal_status_cannot_change (test_val
+idators.TestStatusTransition.test_terminal_s
+tatus_cannot_change)
+VAL-28: Status final tidak dapat diubah. 
+... ok
+test_valid_forward_transitions (test_validat
+ors.TestStatusTransition.test_valid_forward_
+transitions)
+VAL-23: Alur pemrosesan pesanan valid. ... 
+ok
+test_empty_update (test_validators.TestUpdat
+eOrderValidation.test_empty_update)
+VAL-20: Update kosong ditolak. ... ok
+test_immutable_order_fields (test_validators
+.TestUpdateOrderValidation.test_immutable_or
+der_fields)
+VAL-21: Detail pesanan tidak dapat diubah. 
+... ok
+test_invalid_status (test_validators.TestUpd
+ateOrderValidation.test_invalid_status)
+VAL-19: Status di luar pilihan ditolak. ... 
+ok
+test_status_with_immutable_field (test_valid
+ators.TestUpdateOrderValidation.test_status_
+with_immutable_field)
+VAL-22: Update campuran tetap ditolak. ... 
+ok
+test_valid_status_update (test_validators.Te
+stUpdateOrderValidation.test_valid_status_up
+date)
+VAL-18: Update status valid. ... ok
+
+--------------------------------------------
+--------------------------
+Ran 98 tests in 0.180s
+
+OK

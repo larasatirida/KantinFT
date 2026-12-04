@@ -1,0 +1,1222 @@
+{
+  "info": {
+    "name": "KantinFT - Serverless REST API",
+    "description": "Week 14. Gunakan data dummy. Jalankan folder 01-06 berurutan; folder 07 manual. Endpoint publik Auth NONE hanya untuk sandbox.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Order Lifecycle",
+      "description": "",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"order_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "if (pm.response.code === 201) {",
+                  " const d = pm.response.json().data;",
+                  " pm.environment.set(\"order_id\", d.order_id);",
+                  " pm.test(\"UUID, status dan total benar\", () => { pm.expect(d.order_id).to.match(/^[0-9a-f-]{36}$/i); pm.expect(d.status).to.eql(\"PENDING\"); pm.expect(d.total_price).to.eql(30000); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Daftar pesanan\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Order Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"ID dan total sesuai\", () => { const d = pm.response.json().data; pm.expect(d.order_id).to.eql(pm.environment.get(\"order_id\")); pm.expect(d.total_price).to.eql(30000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Process Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PROCESSING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Status sesuai\", () => pm.expect(pm.response.json().data.status).to.eql(\"PROCESSING\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark Order Ready",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"READY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Status sesuai\", () => pm.expect(pm.response.json().data.status).to.eql(\"READY\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Status sesuai\", () => pm.expect(pm.response.json().data.status).to.eql(\"COMPLETED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Cancellation & Deletion",
+      "description": "",
+      "item": [
+        {
+          "name": "Create Order for Cancellation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"cancel_order_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "if (pm.response.code === 201) {",
+                  " const d = pm.response.json().data;",
+                  " pm.environment.set(\"cancel_order_id\", d.order_id);",
+                  " pm.test(\"UUID, status dan total benar\", () => { pm.expect(d.order_id).to.match(/^[0-9a-f-]{36}$/i); pm.expect(d.status).to.eql(\"PENDING\"); pm.expect(d.total_price).to.eql(30000); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{cancel_order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Status sesuai\", () => pm.expect(pm.response.json().data.status).to.eql(\"CANCELLED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Cancelled Order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{cancel_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"ID terhapus sesuai\", () => pm.expect(pm.response.json().data.order_id).to.eql(pm.environment.get(\"cancel_order_id\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Deleted Order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{cancel_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Input Validation",
+      "description": "",
+      "item": [
+        {
+          "name": "Invalid Quantity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": -1,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Required Field",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Pickup Time",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"invalid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Manipulated Total Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\",\n  \"total_price\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Oversized Payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{{oversized_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"oversized_body\", JSON.stringify({customer_name: \"x\".repeat(20000)}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 413\", () => pm.response.to.have.status(413));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Business Rules",
+      "description": "",
+      "item": [
+        {
+          "name": "Create Test Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Mahasiswa Test\",\n  \"tenant_name\": \"Kantin FT\",\n  \"food_name\": \"Nasi Ayam\",\n  \"quantity\": 2,\n  \"unit_price\": 15000,\n  \"pickup_time\": \"2026-12-10T12:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"test_order_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "if (pm.response.code === 201) {",
+                  " const d = pm.response.json().data;",
+                  " pm.environment.set(\"test_order_id\", d.order_id);",
+                  " pm.test(\"UUID, status dan total benar\", () => { pm.expect(d.order_id).to.match(/^[0-9a-f-]{36}$/i); pm.expect(d.status).to.eql(\"PENDING\"); pm.expect(d.total_price).to.eql(30000); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Immutable Field",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{test_order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Status Transition",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{test_order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Active Order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{test_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel Test Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{test_order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Status sesuai\", () => pm.expect(pm.response.json().data.status).to.eql(\"CANCELLED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Cancelled Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{test_order_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PROCESSING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Pagination",
+      "description": "",
+      "item": [
+        {
+          "name": "List Orders with Limit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders?limit=1",
+            "description": "Jalankan setelah folder 01 dan 04 agar minimal dua order tersimpan."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"next_cursor\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "const p = pm.response.json().pagination;",
+                  "pm.test(\"Limit dan count benar\", () => { pm.expect(p.limit).to.eql(1); pm.expect(p.count).to.be.at.most(1); pm.expect(p.has_more).to.eql(true); pm.expect(p.next_cursor).to.be.a(\"string\").and.not.empty; });",
+                  "if (p.next_cursor) pm.environment.set(\"next_cursor\", p.next_cursor); else pm.environment.unset(\"next_cursor\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Next Page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders?limit=1&cursor={{encoded_cursor}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cursor = pm.environment.get(\"next_cursor\");",
+                  "if (!cursor) throw new Error(\"Jalankan List Orders with Limit dahulu dengan minimal dua order.\");",
+                  "pm.variables.set(\"encoded_cursor\", encodeURIComponent(cursor));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Halaman valid\", () => pm.expect(pm.response.json().pagination.count).to.be.at.most(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Page Limit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders?limit=101",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Cursor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders?limit=1&cursor=invalid-token",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Error Handling",
+      "description": "",
+      "item": [
+        {
+          "name": "Unknown Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/unknown",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Order ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/invalid-id",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order Not Found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{missing_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unsupported Method",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Allow header\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.include(\"GET\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Failure & Recovery (MANUAL)",
+      "description": "Jangan jalankan folder ini bersama Collection Runner. Jalankan manual setelah folder 01 berhasil.",
+      "item": [
+        {
+          "name": "Storage Failure Test",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": "Manual: catat BUCKET_NAME asli, hapus environment variable BUCKET_NAME pada Lambda, simpan dan tunggu update selesai, lalu Send. Segera restore setelah mengambil evidence."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Error internal tidak dibocorkan\", () => pm.expect([\"Internal server error\", \"Storage service unavailable\"]).to.include(pm.response.json().message));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Storage Recovery Test",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "description": "Restore BUCKET_NAME asli, tunggu update selesai, lalu Send. Jangan hapus bucket."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+                  "pm.test(\"Request ID tersedia\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.be.ok);",
+                  "pm.test(\"Data tetap tersimpan\", () => { const d = pm.response.json().data; pm.expect(d.order_id).to.eql(pm.environment.get(\"order_id\")); pm.expect(d.status).to.eql(\"COMPLETED\"); pm.expect(d.total_price).to.eql(30000); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
