@@ -2,217 +2,188 @@
 
 **Serverless Campus Canteen Ordering System on AWS**
 
-## Deskripsi Proyek
+KantinFT merupakan prototipe sistem pemesanan makanan kantin Fakultas Teknik UGM. Mahasiswa dapat memesan makanan sebelum waktu pengambilan dan mengambilnya langsung di kantin. Implementasi berfokus pada backend API pengelolaan pesanan; antarmuka pengguna, autentikasi, pembayaran, dan katalog menu berada di luar ruang lingkup.
 
-KantinFT merupakan sistem pemesanan makanan berbasis cloud yang dirancang untuk lingkungan Fakultas Teknik Universitas Gadjah Mada. Antrean pemesanan makanan pada jam istirahat dapat menyebabkan mahasiswa membutuhkan waktu lebih lama untuk mendapatkan makanan.
+## Tautan Proyek
 
-KantinFT memungkinkan pengguna melakukan pemesanan makanan sebelum waktu pengambilan serta membantu tenant mengelola data dan status pesanan. Pada tahap awal, sistem berfokus pada pengelolaan pesanan melalui operasi Create, Read, Update, dan Delete (CRUD).
+- [GitHub Repository](https://github.com/larasatirida/KantinFT)
+- Video demo: **[TAUTAN_VIDEO_DEMO](https://youtu.be/O5N7ggxsOII)**
 
-Fitur autentikasi pengguna, pembayaran digital, katalog menu, dan antarmuka pengguna berada di luar ruang lingkup implementasi awal.
+Video mencakup demonstrasi API melalui Postman, walkthrough AWS Console, arsitektur, pengujian, dan trade-offs.
 
 ## Informasi Proyek
 
-| Aspek                 | Keterangan          |
-| --------------------- | ------------------- |
-| Use Case              | Simple Orders       |
-| Track                 | Track C: Serverless |
-| Bahasa Pemrograman    | Python 3.13         |
-| Storage               | Amazon S3           |
-| HTTP Endpoint         | Lambda Function URL |
-| Compute               | AWS Lambda          |
-| Monitoring            | Amazon CloudWatch   |
-| Access Management     | AWS IAM (LabRole)   |
-| AWS Region            | us-east-1           |
-| Lingkungan Deployment | AWS Academy Sandbox |
-| Pengujian API         | Postman / curl      |
-
-## Ruang Lingkup
-
-- Membuat pesanan makanan.
-- Menampilkan daftar pesanan.
-- Memperbarui data dan status pesanan.
-- Menghapus pesanan.
-- Menghitung total harga secara otomatis.
-- Menyimpan data pesanan sebagai objek JSON pada Amazon S3.
-- Melakukan validasi input dan penanganan kesalahan API.
+| Aspek             | Keterangan                                                          |
+| ----------------- | ------------------------------------------------------------------- |
+| Track             | C — Serverless / Simple Orders                                      |
+| Runtime           | Python 3.13, x86_64                                                 |
+| Compute           | AWS Lambda                                                          |
+| HTTP endpoint     | Lambda Function URL                                                 |
+| Storage           | Amazon S3                                                           |
+| Access management | AWS IAM (LabRole)                                                   |
+| Monitoring        | Amazon CloudWatch                                                   |
+| Region            | us-east-1                                                           |
+| Lingkungan        | AWS Academy Cloud Foundations Sandbox                               |
+| Status            | Deployment dan pengujian selesai; resource dibersihkan setelah demo |
 
 ## Arsitektur Sistem
 
 ![Arsitektur KantinFT](docs/KantinFT.drawio.png)
 
-KantinFT menggunakan arsitektur serverless yang memungkinkan pengembangan aplikasi tanpa melakukan provisioning dan pengelolaan server secara langsung.
+Client (Postman/curl) mengirim HTTPS request melalui Lambda Function URL. Lambda melakukan routing, validasi, dan logika bisnis, kemudian mengakses S3 melalui boto3 menggunakan LabRole. Respons dikembalikan sebagai JSON. CloudWatch menyimpan structured logs yang mencakup request ID, status code, dan durasi. Sistem menggunakan AWS-managed networking tanpa custom VPC.
 
-Rancangan awal menggunakan Amazon API Gateway dan Amazon DynamoDB. Namun, karena keterbatasan layanan dan izin akses pada AWS Academy Sandbox, arsitektur disesuaikan menggunakan Lambda Function URL dan Amazon S3 dengan tetap mempertahankan pendekatan serverless.
+| Layanan             | Alasan pemilihan dan trade-off                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS Lambda          | Tidak perlu mengelola server; kapasitas menyesuaikan permintaan, tetapi terdapat potensi cold start dan batas waktu eksekusi.             |
+| Lambda Function URL | Endpoint HTTPS sederhana tanpa API Gateway; fitur pengelolaan API lebih terbatas.                                                         |
+| Amazon S3           | Penyimpanan JSON persisten dan sederhana untuk prototipe; query, indeks, dan transaksi lintas objek terbatas.                             |
+| IAM LabRole         | Menggunakan role bawaan sandbox tanpa hardcoded credentials; izin mengikuti batasan lab, bukan kebijakan least privilege khusus aplikasi. |
+| CloudWatch          | Monitoring dan debugging terpusat; penyimpanan log dapat menimbulkan biaya.                                                               |
 
-### Komponen AWS
-
-| Komponen AWS        | Fungsi                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| Lambda Function URL | Menyediakan HTTPS endpoint untuk menerima request dan memanggil Lambda secara langsung. |
-| AWS Lambda          | Menjalankan logika bisnis, routing, dan operasi CRUD menggunakan Python.                |
-| Amazon S3           | Menyimpan data pesanan makanan dalam bentuk objek JSON.                                 |
-| AWS IAM             | Mengatur izin akses layanan melalui execution role dan resource-based policy.           |
-| Amazon CloudWatch   | Mencatat log eksekusi serta mendukung monitoring dan debugging.                         |
-
-### Alur Sistem
-
-1. Pengguna mengirimkan HTTPS request melalui Postman atau curl.
-2. Lambda Function URL menerima request dan memanggil AWS Lambda.
-3. Lambda mengidentifikasi HTTP method dan request path.
-4. Lambda menjalankan validasi input dan logika bisnis sesuai operasi yang diminta.
-5. Lambda berinteraksi dengan Amazon S3 menggunakan AWS SDK (boto3).
-6. Hasil pemrosesan dikembalikan kepada pengguna dalam format JSON.
-7. Log eksekusi Lambda dicatat pada Amazon CloudWatch.
-
-Sistem menggunakan AWS-managed networking tanpa konfigurasi custom VPC. Akses Lambda terhadap Amazon S3 dan CloudWatch diatur melalui IAM execution role (LabRole).
+Rancangan awal menggunakan API Gateway dan DynamoDB. Keterbatasan layanan sandbox dan penolakan izin pembuatan tabel DynamoDB menyebabkan penyesuaian arsitektur. [Bukti penolakan izin](evidence/01-dynamodb-access-denied.png).
 
 ## Model Data
 
-- **Entitas:** Order
-- **Storage:** Amazon S3
-- **Bucket pengujian awal:** kantinft-orders-2785
-- **Object key:** `orders/{order_id}.json`
-- **Format penyimpanan:** JSON
-- **Bucket access:** Private
+Satu pesanan disimpan sebagai satu objek JSON dengan key `orders/{order_id}.json` pada private S3 bucket. S3 merupakan object storage, bukan database relasional atau NoSQL.
 
-Setiap pesanan direpresentasikan sebagai satu objek JSON. Amazon S3 digunakan sebagai object storage, bukan sebagai database relasional maupun NoSQL.
-
-| Atribut       | Tipe Data | Keterangan                       |
-| ------------- | --------- | -------------------------------- |
-| order_id      | String    | ID unik pesanan                  |
-| customer_name | String    | Nama pemesan                     |
-| tenant_name   | String    | Nama tenant kantin               |
-| food_name     | String    | Nama makanan yang dipesan        |
-| quantity      | Integer   | Jumlah makanan                   |
-| unit_price    | Integer   | Harga satuan dalam rupiah        |
-| total_price   | Integer   | Total harga pesanan dalam rupiah |
-| pickup_time   | String    | Jadwal pengambilan pesanan       |
-| status        | String    | Status pesanan                   |
-| created_at    | String    | Waktu pembuatan pesanan          |
-| updated_at    | String    | Waktu pembaruan pesanan          |
-
-### Contoh Data Pesanan
-
-```json
-{
-  "order_id": "550e8400-e29b-41d4-a716-446655440000",
-  "customer_name": "Rila",
-  "tenant_name": "Masakan Jawa",
-  "food_name": "Nasi Ayam",
-  "quantity": 2,
-  "unit_price": 15000,
-  "total_price": 30000,
-  "pickup_time": "2026-11-25T12:00:00+07:00",
-  "status": "PENDING",
-  "created_at": "2026-11-25T03:00:00Z",
-  "updated_at": "2026-11-25T03:00:00Z"
-}
-```
-
-Data tersebut merupakan contoh data dummy untuk kebutuhan perancangan dan pengujian.
+| Atribut                | Tipe    | Keterangan                             |
+| ---------------------- | ------- | -------------------------------------- |
+| order_id               | String  | UUID otomatis                          |
+| customer_name          | String  | Nama pemesan                           |
+| tenant_name            | String  | Nama tenant                            |
+| food_name              | String  | Nama makanan                           |
+| quantity               | Integer | Jumlah makanan, 1–50                   |
+| unit_price             | Integer | Harga satuan rupiah, 1–1.000.000       |
+| total_price            | Integer | quantity × unit_price, dihitung server |
+| pickup_time            | String  | ISO 8601 dengan zona waktu             |
+| status                 | String  | Status pesanan                         |
+| created_at, updated_at | String  | Timestamp otomatis UTC                 |
 
 ## API Endpoints
 
-| Method | Endpoint     | Operasi         | Amazon S3 Operation      |
-| ------ | ------------ | --------------- | ------------------------ |
-| POST   | /orders      | Create order    | PutObject                |
-| GET    | /orders      | Read all orders | ListObjectsV2, GetObject |
-| PUT    | /orders/{id} | Update order    | GetObject, PutObject     |
-| DELETE | /orders/{id} | Delete order    | GetObject, DeleteObject  |
+| Method | Endpoint       | Operasi                 | S3 operation             | Sukses |
+| ------ | -------------- | ----------------------- | ------------------------ | ------ |
+| POST   | `/orders`      | Buat pesanan            | PutObject                | 201    |
+| GET    | `/orders`      | Daftar pesanan          | ListObjectsV2, GetObject | 200    |
+| GET    | `/orders/{id}` | Detail pesanan          | GetObject                | 200    |
+| PUT    | `/orders/{id}` | Ubah status saja        | GetObject, PutObject     | 200    |
+| DELETE | `/orders/{id}` | Hapus pesanan CANCELLED | GetObject, DeleteObject  | 200    |
 
-Seluruh endpoint direncanakan ditangani oleh satu Lambda function berdasarkan HTTP method dan request path.
+Contoh body POST (data dummy):
 
-### HTTP Status Codes
+```json
+{
+  "customer_name": "Mahasiswa Test",
+  "tenant_name": "Kantin FT",
+  "food_name": "Nasi Ayam",
+  "quantity": 2,
+  "unit_price": 15000,
+  "pickup_time": "2026-12-10T12:00:00+07:00"
+}
+```
 
-| Status Code               | Keterangan                            |
-| ------------------------- | ------------------------------------- |
-| 200 OK                    | Operasi berhasil                      |
-| 201 Created               | Pesanan berhasil dibuat               |
-| 400 Bad Request           | Input tidak valid                     |
-| 404 Not Found             | Pesanan atau endpoint tidak ditemukan |
-| 500 Internal Server Error | Terjadi kesalahan pada server         |
+Contoh body PUT: `{"status":"PROCESSING"}`. PUT pada prototipe ini digunakan sebagai pembaruan status, bukan penggantian seluruh representasi pesanan.
 
-## Aturan Bisnis
+GET `/orders?limit=20` mendukung cursor pagination (default 20, rentang 1–100). Gunakan `pagination.next_cursor` sebagai parameter `cursor` pada request berikutnya jika `has_more` bernilai true. Cursor bersifat opaque; hasil tidak dijamin terurut berdasarkan waktu pembuatan.
 
-- ID pesanan dihasilkan secara otomatis menggunakan UUID.
-- Setiap pesanan terdiri dari satu jenis makanan dari satu tenant.
-- Jumlah makanan dan harga satuan harus berupa bilangan bulat positif.
-- Total harga dihitung secara otomatis berdasarkan jumlah makanan dan harga satuan.
-- Total harga dihitung kembali apabila jumlah makanan atau harga satuan diperbarui.
-- Status awal pesanan adalah PENDING.
-- Status pesanan dapat diperbarui menjadi PROCESSING, READY, atau COMPLETED.
-- Waktu pengambilan menggunakan format ISO 8601 dengan informasi zona waktu.
-- Waktu pembuatan dan pembaruan pesanan dicatat secara otomatis.
-- Operasi pembaruan dan penghapusan hanya dapat dilakukan terhadap pesanan yang tersedia.
+| HTTP status | Makna                                       |
+| ----------- | ------------------------------------------- |
+| 200         | Operasi berhasil                            |
+| 201         | Pesanan dibuat                              |
+| 400         | Input atau aturan bisnis tidak valid        |
+| 404         | Pesanan atau endpoint tidak ditemukan       |
+| 405         | HTTP method tidak didukung                  |
+| 409         | Konflik perubahan data                      |
+| 413         | Request body melebihi 16 KiB                |
+| 500         | Kesalahan internal atau layanan penyimpanan |
 
-Pada prototipe ini, harga satuan masih dimasukkan melalui request karena pengelolaan katalog menu berada di luar ruang lingkup proyek.
+## Aturan Bisnis dan Integritas Data
+
+```mermaid
+flowchart LR
+    P[PENDING] --> R[PROCESSING] --> A[READY] --> C[COMPLETED]
+    P --> X[CANCELLED] --> D[DELETE]
+```
+
+- Satu pesanan memuat satu jenis makanan dari satu tenant.
+- Detail pesanan tidak dapat diubah setelah dibuat; hanya status yang dapat diperbarui.
+- Total harga dihitung server; harga satuan masih berasal dari client karena katalog belum tersedia.
+- Pembatalan hanya dari PENDING; penghapusan hanya untuk CANCELLED.
+- COMPLETED dan CANCELLED merupakan status terminal. Pengulangan status yang sama tidak mengubah data.
+- Field asing, teks kosong atau lebih dari 100 karakter, angka di luar batas, UUID tidak valid, dan waktu tanpa zona waktu ditolak sesuai konteks request.
+- Conditional writes menggunakan ETag untuk mengurangi risiko lost update; konflik dikembalikan sebagai HTTP 409. Mekanisme ini bukan transaksi lintas objek.
 
 ## Struktur Repository
 
-| Path             | Keterangan                                              |
-| ---------------- | ------------------------------------------------------- |
-| src/             | Source code AWS Lambda dan logika aplikasi              |
-| docs/            | Diagram arsitektur, design brief, dan deployment plan   |
-| tests/           | Unit testing dan pengujian fungsi aplikasi              |
-| evidence/        | Dokumentasi konfigurasi dan hasil pengujian AWS         |
-| requirements.txt | Daftar dependensi Python                                |
-| .gitignore       | Konfigurasi file yang tidak disertakan dalam repository |
-| README.md        | Dokumentasi utama proyek                                |
+| Path                   | Isi                                                      |
+| ---------------------- | -------------------------------------------------------- |
+| `src/`                 | Handler, service, konfigurasi storage, validator, logger |
+| `tests/`               | Unit tests                                               |
+| `docs/`                | Arsitektur, design brief, deployment dan testing         |
+| `evidence/`            | Bukti konfigurasi, pengujian dan cleanup                 |
+| `postman/`             | Collection dan environment template                      |
+| `scripts/package.ps1`  | Otomasi packaging Lambda                                 |
+| `requirements.txt`     | Dependensi runtime                                       |
+| `requirements-dev.txt` | Dependensi pengembangan dan testing                      |
 
-## Deployment
+## Setup Lokal dan Deployment
 
-Deployment dilakukan menggunakan AWS Academy Sandbox pada region us-east-1.
+Prasyarat: Python 3.13, PowerShell, Git, Postman, serta sesi AWS Academy Sandbox aktif.
 
-Tahapan deployment meliputi:
+```powershell
+git clone https://github.com/larasatirida/KantinFT.git
+cd KantinFT
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python -m coverage run --branch -m unittest discover -s tests
+python -m coverage report -m
+.\scripts\package.ps1
+```
 
-1. Mengaktifkan sesi AWS Academy Sandbox.
-2. Membuat private S3 bucket.
-3. Membuat AWS Lambda function dengan runtime Python 3.13.
-4. Menggunakan IAM execution role (LabRole).
-5. Mengonfigurasi environment variable BUCKET_NAME.
-6. Mengaktifkan Lambda Function URL.
-7. Melakukan pengujian konektivitas Lambda dan Amazon S3.
-8. Melakukan deployment kode aplikasi.
-9. Melakukan pengujian endpoint CRUD.
-10. Memeriksa log eksekusi melalui Amazon CloudWatch.
+1. Buat general purpose S3 bucket private di us-east-1, Block Public Access aktif, SSE-S3, versioning nonaktif.
+2. Buat `KantinOrderFunction` dengan Python 3.13, x86_64, LabRole, memory 128 MB, ephemeral storage 512 MB, timeout 30 detik.
+3. Upload `dist/kantinft-lambda.zip`; set handler `src.lambda_function.lambda_handler`.
+4. Set environment variable `BUCKET_NAME` sesuai bucket aktual.
+5. Buat Function URL dengan Auth NONE, Buffered, CORS nonaktif. Gunakan hanya data dummy.
+6. Import collection dan environment dari `postman/`, isi `base_url` secara lokal dengan URL baru tanpa trailing slash.
+7. Jalankan GET `/orders` untuk smoke test, lanjutkan pengujian CRUD dan periksa CloudWatch.
 
-Panduan deployment secara lengkap tersedia pada [Deployment Plan](docs/deployment-plan.md).
+Panduan lengkap: [Deployment Plan](docs/deployment-plan.md).
 
-Resource AWS Academy Sandbox bersifat sementara dan dihapus ketika sesi lab berakhir. Oleh karena itu, konfigurasi dan hasil pengujian didokumentasikan agar proses deployment dapat dilakukan kembali pada sesi berikutnya.
+## Hasil Pengujian
 
-## AWS Evidence
+| Pengujian        | Hasil                                                                   |
+| ---------------- | ----------------------------------------------------------------------- |
+| Unit tests       | 98/98 lulus                                                             |
+| Code coverage    | 97%                                                                     |
+| Postman Runner   | 109/109 assertions lulus, 31 request dipilih, 0 gagal                   |
+| Persistence      | Data tetap tersedia setelah perubahan konfigurasi Lambda                |
+| Security         | Akses anonim langsung ke objek S3 ditolak                               |
+| Failure/recovery | HTTP 200 → 500 → 200; data tetap tersedia setelah pemulihan konfigurasi |
 
-Pengujian konektivitas awal telah berhasil dilakukan menggunakan AWS Lambda dan Amazon S3. Lambda berhasil menulis dan membaca objek JSON pada S3, mengembalikan HTTP status 200, serta mencatat hasil eksekusi pada CloudWatch.
+Hasil berasal dari sesi pengujian proyek, bukan benchmark produksi. Dua request failure/recovery dijalankan secara manual di luar runner otomatis.
 
-| Evidence                                                                 | Keterangan                                 |
-| ------------------------------------------------------------------------ | ------------------------------------------ |
-| [DynamoDB Access Denied](evidence/01-dynamodb-access-denied.png)         | Bukti keterbatasan izin pada AWS Sandbox   |
-| [Lambda Creation](evidence/02-lambda-creation.png)                       | Pembuatan Lambda function                  |
-| [Function URL Configuration](evidence/03-function-url-configuration.png) | Konfigurasi HTTP endpoint                  |
-| [Lambda Environment](evidence/04-lambda-environment.png)                 | Konfigurasi environment variable           |
-| [Lambda Connectivity Test](evidence/05-lambda-connectivity-test.png)     | Hasil pengujian konektivitas Lambda dan S3 |
-| [S3 Test Object](evidence/06-s3-test-object.png)                         | Bukti penyimpanan objek JSON pada S3       |
-| [CloudWatch Log Group](evidence/07-cloudwatch-log-group.png)             | Dokumentasi log group Lambda               |
-| [CloudWatch Log Events](evidence/08-cloudwatch-log-events.png)           | Detail log hasil eksekusi Lambda           |
+- [Testing Plan](docs/testing-plan.md)
+- [Testing Report](docs/testing-report.md)
+- [Evidence](evidence/)
+
+## Keamanan dan Batasan
+
+S3 menggunakan Block Public Access dan SSE-S3. Komunikasi API menggunakan HTTPS; kredensial AWS tidak diperlukan dalam source code karena Lambda memakai LabRole. Function URL menggunakan Auth NONE sehingga siapa pun yang mengetahui URL aktif dapat memanggil API. Tidak ada autentikasi atau otorisasi pengguna pada tingkat aplikasi; gunakan data dummy saja. Harga satuan belum diverifikasi terhadap katalog, waktu pickup belum diperiksa apakah berada di masa depan, dan S3 tidak menyediakan transaksi lintas objek. Pengembangan berikutnya dapat menggunakan API Gateway, autentikasi, dan database yang mendukung query sesuai kebutuhan.
+
+## Cleanup dan Status Akhir
+
+Setelah evidence dan video disimpan, hapus Function URL, Lambda function, seluruh objek dan bucket S3 khusus proyek, serta CloudWatch log group `/aws/lambda/KantinOrderFunction`. Jangan hapus LabRole bawaan. Akhiri sesi melalui End Lab. Jika izin sandbox menolak penghapusan, dokumentasikan kendala dan akhiri sesi.
+
+Cleanup telah dilakukan setelah rekaman demo berdasarkan pelaksanaan proyek. Endpoint tidak lagi ditujukan untuk akses langsung; untuk mencoba kembali, lakukan deployment pada sesi baru. Persistensi berlaku selama bucket tersedia, bukan setelah penghapusan resource.
 
 ## Dokumentasi
 
-- [Architecture Diagram](docs/KantinFT.drawio.png)
-- [Design Brief](docs/kantinft-design-brief.pdf)
+- [Diagram Arsitektur](docs/KantinFT.drawio.png)
+- [Design Brief awal (Week 12)](docs/kantinft-design-brief.pdf)
 - [Deployment Plan](docs/deployment-plan.md)
-- [AWS Evidence](evidence/)
-
-## Keamanan dan Efisiensi Biaya
-
-- Tidak menyimpan AWS credentials pada repository.
-- Menggunakan data dummy selama pengujian.
-- Mengaktifkan Block Public Access pada Amazon S3.
-- Menggunakan IAM LabRole yang tersedia pada AWS Academy Sandbox.
-- Menggunakan HTTPS untuk komunikasi antara client dan Lambda Function URL.
-- Menggunakan Auth NONE hanya untuk pengujian prototipe.
-- Tidak mempublikasikan Function URL secara terbuka pada repository.
-- Memantau penggunaan kredit AWS secara berkala.
-- Menghindari pembuatan resource cloud yang tidak diperlukan.
-- Mengakhiri sesi lab setelah pengujian selesai.
-
-Konfigurasi Auth NONE memungkinkan endpoint diakses tanpa autentikasi sehingga tidak ditujukan untuk penggunaan produksi atau penyimpanan data pengguna sebenarnya.
+- [Testing Plan](docs/testing-plan.md)
+- [Testing Report](docs/testing-report.md)
+- [Evidence](evidence/)

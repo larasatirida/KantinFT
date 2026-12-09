@@ -1,53 +1,33 @@
-# KantinFT Testing Plan
+# KantinFT — Testing Plan (Week 14)
 
-## 1. Objective
+## Tujuan dan lingkungan
 
-Pengujian dilakukan untuk memastikan aplikasi KantinFT dapat berjalan pada lingkungan AWS, memenuhi kebutuhan fungsional, menyimpan data secara persisten, menerapkan keamanan dasar, serta menangani kegagalan dan pemulihan layanan.
+Memverifikasi fungsionalitas, persistensi, keamanan dasar, serta failure/recovery pada AWS Academy Cloud Foundations Sandbox, us-east-1. Pengujian lokal memakai unittest, mocking dan coverage; pengujian integrasi memakai Postman, S3 Console dan CloudWatch.
 
-## 2. Testing Environment
+## Skenario dan kriteria penerimaan
 
-- Cloud platform: AWS Academy Learner Lab
-- Region: us-east-1
-- Compute: AWS Lambda, Python 3.13
-- API access: Lambda Function URL
-- Storage: Amazon S3
-- Monitoring: Amazon CloudWatch
-- API testing tool: Postman
-- Local testing: Python unittest dan coverage
+| Kategori | Skenario | Kriteria |
+|---|---|---|
+| Local | Unit tests handler, service, validator, database, logger | Semua lulus; coverage dilaporkan |
+| Lifecycle | POST, GET list/detail, PUT PROCESSING → READY → COMPLETED | 201/200; data dan status sesuai |
+| Cancellation | Buat PENDING, batalkan, hapus, GET detail | 201/200/200/404 |
+| Validation | Field hilang/asing, quantity invalid, JSON malformed, pickup time invalid, manipulasi total, body >16 KiB | 400 atau 413 sesuai kasus |
+| Business rules | Ubah detail, lompati status, hapus pesanan aktif, ubah status terminal | 400 |
+| Pagination | Limit valid, next cursor, limit/cursor invalid | 200 untuk valid; 400 untuk invalid |
+| Error handling | Endpoint/ID tidak ditemukan, UUID invalid, method tidak didukung, konflik | 404/400/405/409 sesuai kasus; konflik juga diuji melalui mocking |
+| Persistence | Cocokkan JSON S3 dengan API; ubah timeout Lambda sementara lalu baca kembali | Data tetap tersedia dan sesuai |
+| Security | Periksa Block Public Access, SSE-S3, LabRole, akses Object URL anonim | AccessDenied untuk akses langsung S3 |
+| Failure/recovery | Ubah BUCKET_NAME menjadi nama bucket tidak valid, panggil API, periksa log, pulihkan konfigurasi | 200 → 500 → 200, data tetap tersedia |
 
-## 3. Testing Scope
+## Prosedur
 
-| Category           | Testing Scope                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| Local Testing      | Unit testing, mocking, code coverage                                               |
-| Functionality      | CRUD, status transitions, input validation, pagination, error handling             |
-| Persistence        | Penyimpanan, pembacaan, perubahan, dan penghapusan objek S3                        |
-| Security           | Private bucket, encryption, IAM role, HTTPS, input validation                      |
-| Failure & Recovery | Configuration failure, error logging, configuration restoration, data verification |
+1. Jalankan unit tests dan coverage sebelum deployment.
+2. Deploy aplikasi sesuai [Deployment Plan](deployment-plan.md).
+3. Import Postman collection dan environment. Jalankan skenario otomatis dengan data dummy; pisahkan dua request manual failure/recovery dari runner.
+4. Periksa objek S3, konfigurasi keamanan, dan log. Untuk failure/recovery, simpan nama bucket benar sebelum mengubahnya dan pulihkan segera setelah pengujian.
+5. Simpan evidence pada direktori root `evidence/` berdasarkan kategori: deployment-preparation, local-testing, deployment, functionality, persistence, security, failure-recovery, cleanup.
+6. Catat hasil aktual pada [Testing Report](testing-report.md). Sensor informasi sensitif sebelum publikasi.
 
-## 4. Testing Strategy
+## Batasan
 
-Pengujian lokal dilakukan sebelum deployment menggunakan unittest dengan mocking terhadap layanan AWS. Pengujian integrasi dilakukan setelah deployment menggunakan Postman Collection dan automated assertions.
-
-Pengujian persistence dan security dilakukan melalui kombinasi API request dan pemeriksaan konfigurasi AWS Console. Pengujian failure and recovery dilakukan secara terkontrol dengan menghapus sementara environment variable BUCKET_NAME, kemudian mengembalikan konfigurasi tersebut tanpa menghapus data pada S3.
-
-## 5. Acceptance Criteria
-
-- Seluruh operasi CRUD utama berhasil.
-- Input tidak valid ditolak dengan HTTP status yang sesuai.
-- Perubahan status mengikuti business rules.
-- Data tersimpan secara persisten selama resource AWS tersedia.
-- Bucket S3 tidak dapat diakses secara anonim.
-- Error tercatat pada Amazon CloudWatch.
-- Aplikasi kembali berfungsi setelah konfigurasi dipulihkan.
-- Tidak terdapat hardcoded credentials pada repository.
-
-## 6. Testing Evidence
-
-Seluruh bukti pengujian disimpan pada direktori docs/evidence/week-14/ berdasarkan kategori pengujian. Hasil aktual pengujian akan didokumentasikan setelah deployment.
-
-## 7. Limitations
-
-KantinFT merupakan prototype serverless dengan Lambda Function URL yang menggunakan AuthType NONE. Autentikasi pengguna dan role-based authorization pada tingkat aplikasi belum diimplementasikan. Seluruh pengujian menggunakan data dummy.
-
-Persistence berlaku selama resource S3 tersedia. Penghapusan resource atau berakhirnya sesi sandbox dapat menyebabkan data terhapus.
+Pengujian tidak membuktikan kesiapan produksi, autentikasi pengguna, ketahanan terhadap semua jenis kegagalan, atau performa pada beban tinggi. Auth NONE hanya digunakan untuk prototipe. Persistensi berlaku selama bucket tersedia; End Lab atau penghapusan resource dapat menghilangkan data.
